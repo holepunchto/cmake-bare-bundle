@@ -4,7 +4,7 @@ const fs = require('fs')
 const { pathToFileURL } = require('url')
 const { resolve } = require('bare-module-traverse')
 const pack = require('bare-pack')
-const { readModule, listPrefix } = require('bare-pack/fs')
+const { readModule, listPrefix, resolveModule } = require('bare-pack/fs')
 const compile = require('bare-bundle-compile')
 const compress = require('bare-bundle-compress')
 
@@ -19,16 +19,16 @@ async function bundle(entry) {
   let bundle = await pack(
     pathToFileURL(entry),
     {
+      base: pathToFileURL(process.cwd() + '/'),
       host,
       resolve: resolve.bare,
       builtins: builtins !== '0' ? require(builtins) : [],
       linked: linked !== '0'
     },
     readModule,
-    listPrefix
+    listPrefix,
+    resolveModule
   )
-
-  bundle = bundle.unmount(pathToFileURL('.'))
 
   if (compressed === '1') bundle = compress(bundle)
 
